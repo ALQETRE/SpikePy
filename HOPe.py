@@ -210,7 +210,7 @@ def red():
     )
     bot.set_settings(red_settings)
 
-    actuator_left.set_actuator(-2.88, 91, 110)
+    actuator_left.set_actuator(-2.88, 100, 120)
     actuator_right.set_actuator(2.88, 60, -20)
 
     bot.reset_angle()
@@ -218,19 +218,23 @@ def red():
     actuator_left.actuate(500, 0, False)
     actuator_right.actuate(500, 0, False)
 
-    bot.move(300, 600)
-    bot.turn(250, 90)
-
-    bot.move(300, 265)
-    bot.turn(250, -90)
-
-    bot.move(300, 145)
+    bot.move(300, 620)
+    bot.turn(200, 90)
+    bot.move(300, 270)
+    bot.turn(200, -90)
+    bot.move(300, 135)
 
     actuator_right.actuate(200, 100)
     actuator_right.actuate(200, 0)
 
     actuator_left.actuate(300, 100)
     actuator_left.actuate(300, 20)
+
+    bot.move(300, -135)
+    bot.turn(200, -90)
+    bot.move(300, 280)
+    bot.turn(200, 90)
+    bot.move(300, -620)
 
 
 
