@@ -280,6 +280,53 @@ def yellow():
 
 
 
+def yellow():
+    yellow_settings = Setting(
+        move_acc= 350,
+        turn_acc= 200,
+        move_pid= Pid(3, 1, 3),
+        turn_pid= Pid(0.5, 0, 0.5),
+        align_pid= Pid(5, 5, 1),
+        move_bias= 0,
+        turn_bias= 0,
+        min_speed= 50
+    )
+    bot.set_settings(yellow_settings)
+
+    
+    actuator_right.set_actuator(-2.88, 30)
+    actuator_left.set_actuator(2.88, 180)
+
+    bot.reset_angle()
+
+    bot.move(300, 690)
+    bot.turn(100, -35)
+    bot.move(300, -227)
+    print("negr")
+    actuator_right.actuate(300, 150)
+    print("negr2")
+    bot.move(300, 25)
+    bot.turn(100, 37)
+    bot.move(300, -100)
+    actuator_right.actuate(300, -10)
+    bot.move(300, -30)
+
+    bot.turn(100, -35)
+    bot.move(300, 330)
+    bot.turn(100, 89)
+    bot.move(300, 260)
+    actuator_left.actuate(300, 100)
+    actuator_left.actuate(300, 0)
+    bot.turn(100, -87, bot.WHEEL_ROTATION, Direction.BACKWARD)
+    bot.move(300, -38)
+    bot.turn(100, -87, bot.WHEEL_ROTATION, Direction.FORWARD)
+    #bot.move(300, 38)
+    #bot.turn(100, 87, bot.WHEEL_ROTATION, Direction.BACKWARD)
+    #bot.move(300, -240)
+
+
+
+
 
 
 
