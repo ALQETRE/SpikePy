@@ -600,7 +600,7 @@ class Robot:
         # print(f"Left Speed (no correction): {self._left_speed}")
         # print(f"Right Speed (no correction): {self._right_speed}")
 
-        speed_scale = self._speed_scale(-angle)
+        speed_scale = self._speed_scale(angle)
 
         left_speed = (self._left_speed * speed_scale) + correction
         right_speed = (self._right_speed * speed_scale) - correction
