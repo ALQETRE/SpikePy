@@ -57,9 +57,9 @@ def lime():
 def blue():
     blue_settings = Setting(
         move_acc= 300,
-        turn_acc= 200,
-        move_pid= Pid(0.5, 0, 0.5),
-        turn_pid= Pid(0.5, 0, 1.5),
+        turn_acc= 150,
+        move_pid= Pid(2, 1, 2),
+        turn_pid= Pid(3, 2, 0),
         align_pid= Pid(5, 5, 1),
         move_bias= 0,
         turn_bias= 0,
@@ -68,7 +68,7 @@ def blue():
     bot.set_settings(blue_settings)
 
     actuator_left.set_actuator(-2.8, 60, -35)
-    actuator_right.set_actuator(1.67, 360, 125)
+    actuator_right.set_actuator(1.67, 360, 128)
     
     bot.reset_angle()
 
@@ -79,26 +79,31 @@ def blue():
 
     bot.move(350, -60)
     bot.turn(300, 90)
-    bot.move(300, 192)
+    bot.move(300, 185)
     bot.turn(300, -90)
-    bot.move(350, 512)
+    bot.move(350, 512, one_time_acc= 200)
 
     # bot.align()
 
-    actuator_right.actuate(300, 140, True)
+    actuator_right.actuate(600, 140, True)
     
     # bot.move(350, 25)
     # wait(1000)
 
-    bot.move(350, -95)
+    bot.move(350, -98)
     bot.turn(300, -45)
     bot.move(350, -20)
     actuator_left.actuate(300, 5)
-    bot.move(350, 50)
+    bot.move(360, 50)
     actuator_left.actuate(300, 100)
     bot.move(350, -150)
-    bot.turn(300, 45)
-    bot.move(350, -700)
+    bot.turn(300, 60)
+
+    actuator_right.actuate(300, 100, False)
+    bot.move(400, -790)
+    # bot.turn(300, -15)
+    # bot.move(350, -200)
+
 
 def orange():
     orange_settings = Setting(
