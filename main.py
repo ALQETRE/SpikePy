@@ -54,7 +54,7 @@ def domino():
     actuator.actuate(400, 0)
 
     bot.move(300, -500, one_time_pid= heavy_pid)
-    bot.turn(200, -57.5)
+    bot.turn(170, -57.5)
 
 
     bot.until(-300, bot.move_loop, until_wall, bot.move_pid, 350, [100])
@@ -66,34 +66,34 @@ def domino():
     # first done
 
     bot.move(300, -247)
-    bot.turn(200, 57.5)
-    bot.move(300, 782)
+    bot.turn(170, 57.5)
+    bot.move(300, 779)
 
 
-    bot.turn(200, -92)
+    bot.turn(170, -92)
     bot.move(300, 790)
 
     # collected seceond
 
     actuator.actuate(400, 0)
 
-    bot.move(300, -528, one_time_pid= heavy_pid)
-    bot.turn(200, -53)
+    bot.move(300, -525, one_time_pid= heavy_pid)
+    bot.turn(170, -53.5)
 
     bot.until(-300, bot.move_loop, until_wall, bot.move_pid, 350, [100])
 
     actuator.actuate(300, 100)
 
-    bot.move(300, 450)
+    bot.move(300, 460)
 
     # Two done
 
     bot.move(300, -310)
-    bot.turn(200, 55)
+    bot.turn(170, 55.5)
 
     bot.move(300, 420)
 
-    bot.turn(200, -91, 200)
+    bot.turn(170, -91, 200)
 
     bot.move(300, 780)
 
@@ -101,24 +101,24 @@ def domino():
 
     actuator.actuate(300, 0)
 
-    bot.move(300, -480, one_time_pid= heavy_pid)
-    bot.turn(200, -55.5)
+    bot.move(300, -477, one_time_pid= heavy_pid)
+    bot.turn(170, -53)
 
 
-    bot.until(-300, bot.move_loop, until_wall, bot.move_pid, 350, [90])
+    bot.until(-300, bot.move_loop, until_wall, bot.move_pid, 350, [85])
 
     actuator.actuate(400, 100)
 
-    bot.move(300, 200)
+    bot.move(300, 203)
 
     # done three
 
     bot.move(300, -232)
-    bot.turn(200, 55.5)
+    bot.turn(170, 54)
     bot.move(300, 630)
 
 
-    bot.turn(200, -92, 100)
+    bot.turn(170, -92, 100)
     bot.move(300, 750)
 
 
@@ -126,14 +126,14 @@ def domino():
 
     actuator.actuate(400, 0)
 
-    bot.move(300, -590, one_time_pid= heavy_pid)
-    bot.turn(200, -53)
+    bot.move(300, -564, one_time_pid= heavy_pid)
+    bot.turn(170, -56)
 
     bot.until(-300, bot.move_loop, until_wall, bot.move_pid, 350, [100])
 
     actuator.actuate(300, 100)
 
-    bot.move(300, 400, one_time_pid= heavy_pid)
+    bot.move(300, 377, one_time_pid= heavy_pid)
 
 
 
