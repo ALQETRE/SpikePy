@@ -13,7 +13,7 @@ left_wheel = Wheel(left_port, wheel_rad)
 right_wheel = Wheel(right_port, wheel_rad)
 actuator = Actuator(actuator_port)
 
-bot = Robot(hub, left_wheel, right_wheel, axel_len, battery_low= 7450, verbose= True)
+bot = Robot(hub, left_wheel, right_wheel, axel_len, battery_low= 7460, verbose= True)
 
 dist_sens = UltrasonicSensor(Port.E)
 
@@ -48,6 +48,9 @@ def domino():
     bot.reset_angle()
 
     bot.move(300, 1050)
+
+    # collected first
+
     actuator.actuate(400, 0)
 
     bot.move(300, -500, one_time_pid= heavy_pid)
@@ -58,23 +61,66 @@ def domino():
 
     actuator.actuate(400, 100)
 
-    bot.move(300, 187)
+    bot.move(300, 185)
+
+    # first done
 
     bot.move(300, -247)
     bot.turn(200, 57.5)
-    bot.move(300, 785)
+    bot.move(300, 782)
 
 
     bot.turn(200, -92)
     bot.move(300, 790)
+
+    # collected seceond
+
     actuator.actuate(400, 0)
 
-    bot.move(300, -530, one_time_pid= heavy_pid)
+    bot.move(300, -528, one_time_pid= heavy_pid)
     bot.turn(200, -53)
+
+    bot.until(-300, bot.move_loop, until_wall, bot.move_pid, 350, [100])
 
     actuator.actuate(300, 100)
 
-    bot.move(300, 410)
+    bot.move(300, 450)
+
+    # Two done
+
+    bot.move(300, -310)
+    bot.turn(200, 55)
+
+    bot.move(300, 420)
+
+    bot.turn(200, -91, 200)
+
+    bot.move(300, 780)
+
+    # collected third
+
+    actuator.actuate(300, 0)
+
+    bot.move(300, -475, one_time_pid= heavy_pid)
+    bot.turn(200, -55.5)
+
+
+    bot.until(-300, bot.move_loop, until_wall, bot.move_pid, 350, [100])
+
+    actuator.actuate(400, 100)
+
+    bot.move(300, 187)
+
+    # done three
+
+    bot.move(300, -240)
+    bot.turn(200, 55.5)
+    bot.move(300, 640)
+
+
+    bot.turn(200, -92, 100)
+    bot.move(300, 750)
+
 
 
 domino()
