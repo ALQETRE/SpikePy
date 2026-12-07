@@ -101,25 +101,39 @@ def domino():
 
     actuator.actuate(300, 0)
 
-    bot.move(300, -475, one_time_pid= heavy_pid)
+    bot.move(300, -480, one_time_pid= heavy_pid)
     bot.turn(200, -55.5)
 
 
-    bot.until(-300, bot.move_loop, until_wall, bot.move_pid, 350, [100])
+    bot.until(-300, bot.move_loop, until_wall, bot.move_pid, 350, [90])
 
     actuator.actuate(400, 100)
 
-    bot.move(300, 187)
+    bot.move(300, 200)
 
     # done three
 
-    bot.move(300, -240)
+    bot.move(300, -232)
     bot.turn(200, 55.5)
-    bot.move(300, 640)
+    bot.move(300, 630)
 
 
     bot.turn(200, -92, 100)
     bot.move(300, 750)
+
+
+    # collected fourth
+
+    actuator.actuate(400, 0)
+
+    bot.move(300, -590, one_time_pid= heavy_pid)
+    bot.turn(200, -53)
+
+    bot.until(-300, bot.move_loop, until_wall, bot.move_pid, 350, [100])
+
+    actuator.actuate(300, 100)
+
+    bot.move(300, 400, one_time_pid= heavy_pid)
 
 
 
