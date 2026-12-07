@@ -131,7 +131,7 @@ def orange():
 
     actuator_right.actuate(100, 100)
 
-    wait(900)
+    wait(300)
 
     bot.move(300, -30)
 
@@ -148,12 +148,31 @@ def orange():
     bot.move(360, -620)
     actuator_left.actuate(200, 0, False)
     bot.turn(350, -45)
-    bot.move(350, 125)
+    bot.move(350, 105)
     actuator_left.actuate(200, 130, False)
     wait(1000)
-    bot.move(100, -400)
+    bot.move(100, -410)
 
     actuator_left.motor.brake()
+    actuator_left.actuate(350, 0)
+    actuator_left.actuate(350, 100)
+
+
+    bot.turn(350, 50)
+
+    bot.move(200, 650)
+    bot.turn(300, -50, 200)
+    bot.turn(300, 50, 200, direction= Direction.BACKWARD)
+    bot.move(300, -680)
+    bot.turn(300, -90)
+
+
+
+
+
+
+
+
 
 
 
