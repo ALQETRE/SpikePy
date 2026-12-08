@@ -26,7 +26,7 @@ def until_wall(bot, target_dist):
 
 settings = Setting(
     move_acc = 450,
-    turn_acc = 200,
+    turn_acc = 150,
     follow_acc = None,
     move_pid = Pid(3, 3, 3),
     turn_pid = Pid(2.5, 1, 1),
@@ -61,15 +61,15 @@ def domino():
     bot.turn(170, -57)
 
     dist_avg = []
-    bot.until(-150, bot.move_loop, until_wall, bot.move_pid, 350, [60])
+    bot.until(-100, bot.move_loop, until_wall, bot.move_pid, 350, [60])
 
     actuator.actuate(400, 100)
 
-    bot.move(300, 235)
+    bot.move(300, 240)
 
     # first done
 
-    bot.move(300, -247)
+    bot.move(300, -252)
     bot.turn(170, 57)
     bot.move(300, 795)
 
@@ -85,7 +85,7 @@ def domino():
     bot.turn(170, -54.5)
 
     dist_avg = []
-    bot.until(-150, bot.move_loop, until_wall, bot.move_pid, 350, [60])
+    bot.until(-100, bot.move_loop, until_wall, bot.move_pid, 350, [60])
 
     actuator.actuate(300, 110)
 
@@ -107,39 +107,39 @@ def domino():
     actuator.actuate(300, 0)
 
     bot.move(300, -460, one_time_pid= heavy_pid)
-    bot.turn(150, -53)
+    bot.turn(120, -53)
 
     dist_avg = []
-    bot.until(-150, bot.move_loop, until_wall, bot.move_pid, 350, [55])
+    bot.until(-100, bot.move_loop, until_wall, bot.move_pid, 350, [55])
 
     actuator.actuate(400, 100)
 
-    bot.move(300, 240)
+    bot.move(300, 243)
 
     # done three
 
-    bot.move(300, -232)
+    bot.move(300, -235)
     bot.turn(170, 54)
     bot.move(300, 520)
 
 
-    bot.turn(170, -92, 200)
-    bot.move(300, 500)
+    bot.turn(170, -92.5, 200)
+    bot.move(300, 520)
 
 
     # collected fourth
 
     actuator.actuate(400, 0)
 
-    bot.move(300, -400, one_time_pid= heavy_pid)
-    bot.turn(170, -56)
+    bot.move(300, -464, one_time_pid= heavy_pid)
+    bot.turn(170, -54.5)
 
     dist_avg = []
-    bot.until(-150, bot.move_loop, until_wall, bot.move_pid, 350, [60])
+    bot.until(-100, bot.move_loop, until_wall, bot.move_pid, 350, [60])
 
     actuator.actuate(300, 100)
 
-    bot.move(300, 420, one_time_pid= heavy_pid, one_time_acc= 100)
+    bot.move(300, 435, one_time_pid= heavy_pid, one_time_acc= 100)
 
 
 

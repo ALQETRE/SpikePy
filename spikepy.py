@@ -340,9 +340,11 @@ class Robot:
         """
         Resets the gyro to 0°, use when the robot is aligned.
         """
-        wait(500)
+        wait(1000)
         self.hub.imu.reset_heading(0)
         self._default_gyro = 0
+        wait(1000)
+
 
     def wait_for_button(self, delay_after: int = 200, freq: int = None):
         """
