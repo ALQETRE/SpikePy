@@ -7,15 +7,17 @@ right_port = Port.B
 actuator_port = Port.C
 
 wheel_rad = 28.5
-axel_len = 140
+axel_len = 126
 
 left_wheel = Wheel(left_port, wheel_rad)
 right_wheel = Wheel(right_port, wheel_rad)
 actuator = Actuator(actuator_port)
 
-bot = Robot(hub, left_wheel, right_wheel, axel_len, battery_low= 7460, verbose= True)
+bot = Robot(hub, left_wheel, right_wheel, axel_len, battery_low= 7470, verbose= True)
 
 dist_sens = UltrasonicSensor(Port.E)
+
+dist_avg = []
 
 def until_wall(bot, target_dist):
     dist = dist_sens.distance()
@@ -23,8 +25,8 @@ def until_wall(bot, target_dist):
 
 
 settings = Setting(
-    move_acc = 500,
-    turn_acc = 250,
+    move_acc = 450,
+    turn_acc = 200,
     follow_acc = None,
     move_pid = Pid(3, 3, 3),
     turn_pid = Pid(2.5, 1, 1),
@@ -45,6 +47,8 @@ bot.wait_for_button(freq= None)
 
 
 def domino():
+    global dist_avg
+
     bot.reset_angle()
 
     bot.move(300, 1050)
@@ -53,45 +57,46 @@ def domino():
 
     actuator.actuate(400, 0)
 
-    bot.move(300, -500, one_time_pid= heavy_pid)
-    bot.turn(170, -57.5)
+    bot.move(300, -503, one_time_pid= heavy_pid)
+    bot.turn(170, -57)
 
-
-    bot.until(-300, bot.move_loop, until_wall, bot.move_pid, 350, [100])
+    dist_avg = []
+    bot.until(-150, bot.move_loop, until_wall, bot.move_pid, 350, [60])
 
     actuator.actuate(400, 100)
 
-    bot.move(300, 185)
+    bot.move(300, 235)
 
     # first done
 
     bot.move(300, -247)
-    bot.turn(170, 57.5)
-    bot.move(300, 779)
+    bot.turn(170, 57)
+    bot.move(300, 795)
 
 
-    bot.turn(170, -92)
+    bot.turn(170, -91.5)
     bot.move(300, 790)
 
     # collected seceond
 
     actuator.actuate(400, 0)
 
-    bot.move(300, -525, one_time_pid= heavy_pid)
-    bot.turn(170, -53.5)
+    bot.move(300, -528, one_time_pid= heavy_pid)
+    bot.turn(170, -54.5)
 
-    bot.until(-300, bot.move_loop, until_wall, bot.move_pid, 350, [100])
+    dist_avg = []
+    bot.until(-150, bot.move_loop, until_wall, bot.move_pid, 350, [60])
 
-    actuator.actuate(300, 100)
+    actuator.actuate(300, 110)
 
-    bot.move(300, 460)
+    bot.move(300, 510)
 
     # Two done
 
     bot.move(300, -310)
-    bot.turn(170, 55.5)
+    bot.turn(170, 56)
 
-    bot.move(300, 420)
+    bot.move(300, 410)
 
     bot.turn(170, -91, 200)
 
@@ -101,39 +106,40 @@ def domino():
 
     actuator.actuate(300, 0)
 
-    bot.move(300, -477, one_time_pid= heavy_pid)
-    bot.turn(170, -53)
+    bot.move(300, -460, one_time_pid= heavy_pid)
+    bot.turn(150, -53)
 
-
-    bot.until(-300, bot.move_loop, until_wall, bot.move_pid, 350, [85])
+    dist_avg = []
+    bot.until(-150, bot.move_loop, until_wall, bot.move_pid, 350, [55])
 
     actuator.actuate(400, 100)
 
-    bot.move(300, 203)
+    bot.move(300, 240)
 
     # done three
 
     bot.move(300, -232)
     bot.turn(170, 54)
-    bot.move(300, 630)
+    bot.move(300, 520)
 
 
-    bot.turn(170, -92, 100)
-    bot.move(300, 750)
+    bot.turn(170, -92, 200)
+    bot.move(300, 500)
 
 
     # collected fourth
 
     actuator.actuate(400, 0)
 
-    bot.move(300, -564, one_time_pid= heavy_pid)
+    bot.move(300, -400, one_time_pid= heavy_pid)
     bot.turn(170, -56)
 
-    bot.until(-300, bot.move_loop, until_wall, bot.move_pid, 350, [100])
+    dist_avg = []
+    bot.until(-150, bot.move_loop, until_wall, bot.move_pid, 350, [60])
 
     actuator.actuate(300, 100)
 
-    bot.move(300, 377, one_time_pid= heavy_pid)
+    bot.move(300, 420, one_time_pid= heavy_pid, one_time_acc= 100)
 
 
 
