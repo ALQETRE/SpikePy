@@ -28,7 +28,7 @@ settings = Setting(
     move_acc = 450,
     turn_acc = 100,
     follow_acc = None,
-    move_pid = Pid(4, 5, 3),
+    move_pid = Pid(4, 5, 2),
     turn_pid = Pid(0.5, 0.3, 0),
     follow_pid = None,
     align_pid = None,
@@ -60,7 +60,7 @@ def domino():
     bot.move(300, -506, one_time_pid= heavy_pid)
     bot.turn(170, -57)
 
-    bot.until(-100, bot.move_loop, until_wall, bot.move_pid, 350, [60])
+    bot.until(-70, bot.move_loop, until_wall, bot.move_pid, 350, [60])
 
     actuator.actuate(400, 100)
 
@@ -82,10 +82,10 @@ def domino():
 
     actuator.actuate(400, 0)
 
-    bot.move(300, -530, one_time_pid= heavy_pid)
+    bot.move(300, -532, one_time_pid= heavy_pid)
     bot.turn(170, -54.5)
 
-    bot.until(-100, bot.move_loop, until_wall, bot.move_pid, 350, [60])
+    bot.until(-70, bot.move_loop, until_wall, bot.move_pid, 350, [60])
 
     actuator.actuate(300, 110)
 
@@ -98,7 +98,7 @@ def domino():
 
     # backedout seceond (0°)
 
-    bot.move(300, 395)
+    bot.move(300, 397)
 
     bot.turn(170, -91.5, 200)
 
@@ -109,44 +109,43 @@ def domino():
     actuator.actuate(300, 0)
 
     bot.move(300, -470, one_time_pid= heavy_pid)
-    bot.turn(120, -51.5)
+    bot.turn(120, -54.5)
 
     dist_avg = []
-    bot.until(-100, bot.move_loop, until_wall, bot.move_pid, 350, [55])
+    bot.until(-70, bot.move_loop, until_wall, bot.move_pid, 350, [55])
 
     actuator.actuate(400, 105)
 
-    bot.move(300, 237)
+    bot.move(300, 232)
 
-    # done three (-53°)
+    # done three (-56°)
 
     bot.move(300, -235)
-    bot.turn(170, 53)
+    bot.turn(170, 56)
 
     # backedout third (0°)
 
-    bot.move(300, 525)
+    bot.move(300, 530)
 
 
-    bot.turn(170, -93, 200)
-    bot.move(300, 540)
-
+    bot.turn(170, -93, 150)
+    bot.move(300, 655)
 
     # collected fourth (-3°)
 
     actuator.actuate(400, 0)
 
-    bot.move(300, -482, one_time_pid= heavy_pid)
+    bot.move(300, -502, one_time_pid= heavy_pid)
     bot.turn(170, -55)
 
     dist_avg = []
-    bot.until(-100, bot.move_loop, until_wall, bot.move_pid, 350, [60])
+    bot.until(-70, bot.move_loop, until_wall, bot.move_pid, 350, [60])
 
     actuator.actuate(300, 100)
 
     bot.move(300, 440, one_time_pid= heavy_pid, one_time_acc= 100)
 
-    # four done (-55°)
+    # four done (-60°)
 
 
 domino()
