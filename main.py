@@ -28,8 +28,8 @@ settings = Setting(
     move_acc = 450,
     turn_acc = 100,
     follow_acc = None,
-    move_pid = Pid(5,6, 3),
-    turn_pid = Pid(1, 0.3, 0),
+    move_pid = Pid(6,6, 3),
+    turn_pid = Pid(0.5, 0.3, 0),
     follow_pid = None,
     align_pid = None,
     move_bias = 0,
@@ -65,37 +65,36 @@ def domino():
 
     actuator.actuate(400, 100)
 
-    bot.move(300, 240)
+    bot.move(300, 258)
 
     # first done
 
-    bot.move(300, -252)
+    bot.move(300, -255)
     bot.turn(170, 57)
     bot.move(300, 645)
 
     bot.turn(120, -92, 150)
-    bot.move(300, 620, one_time_pid= heavy_pid)
+    bot.move(300, 630, one_time_pid= heavy_pid)
 
     # collected seceond
 
     actuator.actuate(400, 0)
 
-    bot.move(300, -528, one_time_pid= heavy_pid)
+    bot.move(300, -533, one_time_pid= heavy_pid)
     bot.turn(170, -54.5)
 
-    dist_avg = []
     bot.until(-100, bot.move_loop, until_wall, bot.move_pid, 350, [60])
 
     actuator.actuate(300, 110)
 
-    bot.move(300, 510)
+    bot.move(300, 505)
 
     # Two done
 
     bot.move(300, -310)
     bot.turn(170, 56)
 
-    bot.move(300, 410)
+    bot.move(300, 398)
 
     bot.turn(170, -91, 200)
 
@@ -106,14 +105,14 @@ def domino():
     actuator.actuate(300, 0)
 
     bot.move(300, -470, one_time_pid= heavy_pid)
-    bot.turn(120, -53)
+    bot.turn(120, -52.5)
 
     dist_avg = []
     bot.until(-100, bot.move_loop, until_wall, bot.move_pid, 350, [55])
 
     actuator.actuate(400, 105)
 
-    bot.move(300, 243)
+    bot.move(300, 237)
 
     # done three
 
@@ -130,15 +129,15 @@ def domino():
 
     actuator.actuate(400, 0)
 
-    bot.move(300, -464, one_time_pid= heavy_pid)
-    bot.turn(170, -54.5)
+    bot.move(300, -474, one_time_pid= heavy_pid)
+    bot.turn(170, -55)
 
     dist_avg = []
     bot.until(-100, bot.move_loop, until_wall, bot.move_pid, 350, [60])
 
     actuator.actuate(300, 100)
 
-    bot.move(300, 435, one_time_pid= heavy_pid, one_time_acc= 100)
+    bot.move(300, 430, one_time_pid= heavy_pid, one_time_acc= 100)
 
 
 
