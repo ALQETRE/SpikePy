@@ -28,7 +28,7 @@ settings = Setting(
     move_acc = 450,
     turn_acc = 150,
     follow_acc = None,
-    move_pid = Pid(3, 3, 3),
+    move_pid = Pid(5,6, 3),
     turn_pid = Pid(2.5, 1, 1),
     follow_pid = None,
     align_pid = None,
@@ -71,11 +71,10 @@ def domino():
 
     bot.move(300, -252)
     bot.turn(170, 57)
-    bot.move(300, 795)
+    bot.move(300, 645)
 
-
-    bot.turn(170, -91.5)
-    bot.move(300, 790)
+    bot.turn(170, -91.5, 150)
+    bot.move(300, 625, one_time_pid= heavy_pid)
 
     # collected seceond
 
@@ -112,7 +111,7 @@ def domino():
     dist_avg = []
     bot.until(-100, bot.move_loop, until_wall, bot.move_pid, 350, [55])
 
-    actuator.actuate(400, 100)
+    actuator.actuate(400, 105)
 
     bot.move(300, 243)
 
@@ -145,6 +144,9 @@ def domino():
 
 domino()
 
+# bot.reset_angle()
+# bot._default_gyro = 4
+# bot.move(300, 500)
 
 wait(500)
 
