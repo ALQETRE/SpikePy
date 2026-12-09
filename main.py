@@ -135,7 +135,7 @@ def domino():
 
     actuator.actuate(400, 0)
 
-    bot.move(300, -502, one_time_pid= heavy_pid)
+    bot.move(300, -522, one_time_pid= heavy_pid)
     bot.turn(170, -55)
 
     dist_avg = []
