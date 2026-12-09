@@ -26,7 +26,7 @@ def until_wall(bot, target_dist):
 
 settings = Setting(
     move_acc = 450,
-    turn_acc = 150,
+    turn_acc = 100,
     follow_acc = None,
     move_pid = Pid(5,6, 3),
     turn_pid = Pid(2.5, 1, 1),
@@ -73,8 +73,8 @@ def domino():
     bot.turn(170, 57)
     bot.move(300, 645)
 
-    bot.turn(170, -91.5, 150)
-    bot.move(300, 625, one_time_pid= heavy_pid)
+    bot.turn(120, -92, 150)
+    bot.move(300, 630, one_time_pid= heavy_pid)
 
     # collected seceond
 
