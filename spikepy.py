@@ -1,7 +1,7 @@
 from pybricks.hubs import PrimeHub
 from pybricks.pupdevices import Motor, ColorSensor, UltrasonicSensor
 
-from pybricks.parameters import Axis, Color, Port
+from pybricks.parameters import Axis, Color, Port, Button
 from pybricks.tools import wait, StopWatch
 
 from umath import pi, cos, degrees, radians
@@ -245,6 +245,8 @@ class Robot:
         self.battery_high = battery_high # Max of the battery is 8.4V
 
         self._battery_check()
+
+        self.hub.system.set_stop_button(Button.BLUETOOTH)
 
         self.left_wheel = left_wheel
         self.right_wheel = right_wheel
