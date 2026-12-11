@@ -28,10 +28,10 @@ settings = Setting(
     move_acc = 400,
     turn_acc = 100,
     follow_acc = None,
-    move_pid = Pid(1, 0, 3),
+    move_pid = Pid(1, 0.1, 4),
     turn_pid = Pid(2, 0.3, 0),
     follow_pid = None,
-    align_pid = Pid(6, 6, 1),
+    align_pid = Pid(6, 5, 1),
     move_bias = 0,
     turn_bias = 0,
     min_speed = None
@@ -45,12 +45,21 @@ actuator.set_actuator(1, 75, 80)
 
 bot.wait_for_button(freq= None)
 
-x1 = 42
-x2 = 37
-y = 46
 
-# x1 = 36
-# x2 = 41
+x1 = 36
+x2 = 41
+y = 45
+
+# x1 = 42
+# x2 = 37
+# y = 45
+
+# x1 = 39
+# x2 = 40
+# y = 45
+
+# x1 = 39
+# x2 = 40
 # y = 45
 
 def domino():
@@ -92,7 +101,7 @@ def domino():
 
     actuator.actuate(400, 0)
 
-    bot.move(200, -520, one_time_pid= heavy_pid)
+    bot.move(200, -515, one_time_pid= heavy_pid)
     bot.turn(170, -54.5)
 
     bot.align(deviation= 0.6)
@@ -109,7 +118,7 @@ def domino():
 
     # backedout seceond (0°)
 
-    bot.move(200, 410)
+    bot.move(200, 405)
 
     bot.turn(170, -91.5, 200)
     bot.align(deviation= 0.6)
@@ -161,7 +170,7 @@ def domino():
 
     actuator.actuate(300, 100)
 
-    bot.move(200, 425, one_time_pid= heavy_pid, one_time_acc= 100)  # changed here 1 300 440
+    bot.move(200, 428, one_time_pid= heavy_pid, one_time_acc= 100)  # changed here 1 300 440
 
     # four done (-60°)
 
