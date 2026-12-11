@@ -37,7 +37,7 @@ settings = Setting(
     min_speed = None
 )
 
-heavy_pid = Pid(7, 0.2, 5)
+heavy_pid = Pid(5, 0.2, 4)
 
 bot.set_settings(settings)
 
@@ -45,13 +45,13 @@ actuator.set_actuator(1, 75, 80)
 
 bot.wait_for_button(freq= None)
 
-# x1 = 42
-# x2 = 37
-# y = 46
+x1 = 42
+x2 = 37
+y = 46
 
-x1 = 36
-x2 = 41
-y = 45
+# x1 = 36
+# x2 = 41
+# y = 45
 
 def domino():
     global dist_avg
@@ -100,7 +100,7 @@ def domino():
 
     actuator.actuate(300, 110)
 
-    bot.move(180, 495)
+    bot.move(180, 500)
 
     # Two done (-56.5°)
 
@@ -151,8 +151,8 @@ def domino():
 
     actuator.actuate(400, 0)
 
-    bot.move(200, -538, one_time_pid= heavy_pid)
-    bot.turn(170, -55.5, 80)
+    bot.move(200, -553, one_time_pid= heavy_pid)
+    bot.turn(170, -55, 80)
 
     dist_avg = []
     bot.until(-50, bot.move_loop, until_wall, bot.move_pid, 200, [18 + x1])
@@ -161,7 +161,7 @@ def domino():
 
     actuator.actuate(300, 100)
 
-    bot.move(200, 426, one_time_pid= heavy_pid, one_time_acc= 100)  # changed here 1 300 440
+    bot.move(200, 425, one_time_pid= heavy_pid, one_time_acc= 100)  # changed here 1 300 440
 
     # four done (-60°)
 
