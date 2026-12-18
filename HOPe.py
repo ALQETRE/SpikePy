@@ -284,14 +284,15 @@ def yellow():
 
     bot.move(300, 690)
     bot.turn(100, -38)
-    bot.move(300, -229)
+    bot.move(300, -235)
     print("negr")
-    actuator_right.actuate(300, 150)
+    actuator_right.actuate(400, 300)
     print("negr2")
     bot.move(300, 25)
     bot.turn(100, 37)
-    bot.move(300, -100)
-    actuator_right.actuate(300, -10)
+    bot.move(300, -110)
+    actuator_right.actuate(300, -250)
+    actuator_right.actuate(1000, 0)
     bot.move(300, -30)
 
     bot.turn(100, -35)
@@ -300,14 +301,14 @@ def yellow():
     bot.move(300, 265)
     bot.reset_angle
     actuator_left.actuate(1000, 150)
-    actuator_left.actuate(300, 0)
+    actuator_left.actuate(300, 40)
     bot.turn(100, -87, bot.WHEEL_ROTATION, Direction.BACKWARD)
     bot.move(300, -40)
     bot.move(300, 40)
     bot.turn(100, 87, bot.WHEEL_ROTATION, Direction.FORWARD)
-    bot.move(300, -240)
-    bot.turn(100, 20)
-
+    bot.move(1000, -240)
+    bot.turn(1000, -70)
+    bot.move(1000, -700)
 
 
 
