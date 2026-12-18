@@ -131,7 +131,7 @@ def orange():
 
     actuator_right.actuate(100, 100)
 
-    wait(300)
+    wait(500)
 
     bot.move(300, -30)
 
@@ -160,9 +160,9 @@ def orange():
 
     bot.turn(350, 50)
 
-    bot.move(200, 555, one_time_pid= Pid(10, 3, 8))
-    bot.turn(300, -48, 100)
-    bot.turn(300, 50, 100, direction= Direction.BACKWARD)
+    bot.move(200, 545, one_time_pid= Pid(10, 3, 8))
+    bot.turn(300, -43, 100)
+    bot.turn(300, 45, 100, direction= Direction.BACKWARD)
     bot.move(300, -580)
     bot.turn(300, -92)
 
@@ -344,6 +344,8 @@ def do_track():
 
         track_color = track_sens.color()
 
+        bot.hub.system.set_stop_button(Button.CENTER)
+
         # print(track_color)
         # print(color_sensor.hsv())
         # print()
@@ -368,6 +370,9 @@ def do_track():
             wait(100)
             bot.hub.speaker.beep(700, 400)
             check = True
+
+        bot.hub.system.set_stop_button(Button.BLUETOOTH)
+        
     bot.free()
 
 
