@@ -109,7 +109,7 @@ def orange():
     orange_settings = Setting(
         move_acc= 350,
         turn_acc= 200,
-        move_pid= Pid(3, 1, 3),
+        move_pid= Pid(2, 2, 4),
         turn_pid= Pid(0.5, 0, 0.5),
         align_pid= Pid(5, 5, 1),
         move_bias= 0,
@@ -123,7 +123,7 @@ def orange():
 
     bot.reset_angle()
 
-    bot.move(350, 75)
+    bot.move(350, 78)
 
     bot.turn(300, -45)
 
@@ -143,33 +143,29 @@ def orange():
     bot.move(330, 160)
     bot.turn(300, 90, radius= bot.WHEEL_ROTATION)
 
-    bot.move(350, 50)
-    bot.turn(350, 120)
-    bot.move(360, -625)
+    bot.move(350, 100) # Rock flip
+    bot.move(350, -50)
+    bot.turn(350, -55)
+    bot.move(360, 640)
     actuator_left.actuate(200, 0, False)
-    bot.turn(350, -45)
-    bot.move(350, 116)
-    actuator_left.actuate(200, 140, False)
+    bot.turn(350, 140)
+    bot.move(350, 83)
+    actuator_left.actuate(200, 140, False) # Second seed grab
     wait(1000)
-    bot.move(100, -430)
+    bot.move(100, -418)
 
     actuator_left.motor.brake()
     actuator_left.actuate(350, 0)
     actuator_left.actuate(350, 100)
 
 
-    bot.turn(350, 50)
+    bot.turn(350, 45)
 
-    bot.move(200, 585, one_time_pid= Pid(10, 3, 8))
+    bot.move(200, 620, one_time_pid= Pid(10, 3, 4))
     bot.turn(300, -43, 100)
     bot.turn(300, 45, 100, direction= Direction.BACKWARD)
     bot.move(300, -580)
     bot.turn(300, -92)
-
-
-
-
-
 
 
 
