@@ -972,6 +972,14 @@ class Robot:
                 Acc to pass into the loop function.
             stop_func_args (list, optional):
                 List of argumkents to pass into the loop function.
+            radius (int, optional):
+                The radius of the arc to travel on in mm.
+            direction (Direction, optional):
+                The direction to travel in (FORWARD/BACKWARD)
+            follow_func (function):
+                A function that is ran each frame and used as error for pid, the robot will try to make it 0.
+            follow_func_args: (list, optional).
+                List of positional arguments passed into follow_func.
             stop_end (bool, optional):
                 If ```True``` the robot will slow down and stop at the end.
             one_time_min_speed (int, optional):
