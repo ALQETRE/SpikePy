@@ -975,8 +975,8 @@ class Robot:
             radius (int, optional):
                 The radius of the arc to travel on in mm.
             direction (Direction, optional):
-                The direction to travel in (FORWARD/BACKWARD)
-            follow_func (function):
+                The direction to travel in a turn (FORWARD/BACKWARD)
+            follow_func (function, optional):
                 A function that is ran each frame and used as error for pid, the robot will try to make it 0.
             follow_func_args: (list, optional).
                 List of positional arguments passed into follow_func.

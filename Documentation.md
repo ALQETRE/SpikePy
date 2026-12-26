@@ -161,6 +161,47 @@ Moves the robot in a straight line for a set distance in mm with a max speed and
 
 ---
 
+### until()
+
+Repeats the loop function until the return value of stop_func <= 0.
+
+```python
+    def until(
+        speed: int,
+        loop: function,
+        stop_func: function,
+        pid: Pid,
+        acc: float,
+        stop_func_args: list = [],
+        radius: int = 0,
+        direction: Direction = Direction.CLOCKWISE,
+        follow_func: function = None,
+        follow_func_args: list = [],
+        stop_end: bool = True,
+        one_time_min_speed: int = None,
+        verbose: bool = None
+    )
+```
+
+| Name | Type | Desc |
+| -- | -- | -- |
+| speed | int | The max speed of the movement in mm/s. |
+| loop | function | Function to repeat, takes always these arguments dist_to_target, dt, pid, acc. |
+| stop_function | function | Function that is ran every cycle and return a dist_to_target. |
+| pid | Pid | Pid to pass into the loop function. |
+| acc | float | Acc to pass into the loop function. |
+| **-Optional-** |
+| stop_func_args | list | List of argumkents to pass into the loop function. |
+| radius | int | The radius of the arc to travel on in mm. |
+| direction | Direction | The direction to travel in a turn (FORWARD/BACKWARD) |
+| follow_func | function | A function that is ran each frame and used as error for pid, the robot will try to make it 0. |
+| follow_func_args | list | List of positional arguments passed into follow_func. |
+| stop_end | bool | If ```True``` the robot will slow down and stop at the end. |
+| one_time_min_speed | int | It will use the given speed as the curent min_speed and then revert back. |
+| verbose | bool | Used to owerwrite verbose mode to ```False``` for a single move. |
+
+---
+
 ### reset_angle()
 
 Resets the gyro to 0°, use when the robot is aligned.
