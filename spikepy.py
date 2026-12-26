@@ -1068,14 +1068,14 @@ class Robot:
 class Actuator:
     def __init__(self, port: Port, ratio: float = 1, range: float = 0, current_angle: float = 0):
         """
-        Actuators are used for controling other than movement motors.
+        Actuators are used for controling other motors than wheels.
         They allow you to move in a given range or indefinetly at a set speed.
 
         Arguments:
             port (Port):
                 Port the motor is connected into.
             ratio (float, optional):
-                The ratio between the motor and the moving part, default is 1.
+                The ratio between the motor and the moving part, default is 1, negative is backward.
             range (float, optional):
                 The range in °, in which the moving part will operate in.
             current_angle (float, optional).
@@ -1134,6 +1134,8 @@ class Actuator:
                 The max speed of the movement in °/s.
             angle (float):
                 Angle by which to rotate. Can be negative.
+            wait (bool, optional):
+                If `True` the code waits for the movement to finish, default is `True`.
         """
 
 

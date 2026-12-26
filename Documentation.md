@@ -417,10 +417,11 @@ class Wheel(
 Pid objects are passed to the robot to be used to accurately calculate the correction from gyro deviation.
 
 ```python
-class Pid(
-    kp: float,
-    ki: float,
-    kd: float)
+    class Pid(
+        kp: float,
+        ki: float,
+        kd: float
+    )
 ```
 
 ---
@@ -458,7 +459,7 @@ class Pid(
 This Settings class can store all configurable values for the robot, it is used to calibrate only a part of the code, by applying it with ```Robot.set_setting(...)```.
 
 ```python
-    def Setting(
+    class Setting(
         move_acc: float = None,
         turn_acc: float = None,
         follow_acc: float = None,
@@ -484,3 +485,89 @@ This Settings class can store all configurable values for the robot, it is used 
 | move_bias | float | Bias used to stop ```move(...)``` set millimeters before the end to balance absolute overshoting. |
 | turn_bias | float | Bias used to stop ```turn(...)``` set degrees before the end to balance absolute overshoting. |
 | min_speed | float | The minimal speed the robot will slow down to. |
+
+---
+
+## class Actuator:
+
+    Actuators are used for controling other motors than wheels.
+    They allow you to move in a given range or indefinetly at a set speed.
+
+    ```python
+        class Actuator(
+            port: Port,
+            ratio: float = 1,
+            range: float = 0,
+            current_angle: float = 0
+        )
+    ```
+
+| Name | Type | Desc |
+| -- | -- | -- |
+| port | Port | Port the motor is connected into. |
+| **-Optional-** |
+| ratio | float | The ratio between the motor and the moving part, default is 1, negative is backward. |
+| range | float | The range in °, in which the moving part will operate in. |
+| current_angle | float | The current angle of the moving part, at the time of initilazation, relative to the 0% value, default is 0°. |
+
+---
+
+## Methods:
+
+### actuate()
+
+Moves the connected moving part in a range to an %.
+100% means it will be at the end of the range and 0% means it will be at 0°.
+
+```python
+    def actuate(
+        speed: int,
+        travel: float,
+        wait: bool = True
+    )
+```
+
+| Name | Type | Desc |
+| -- | -- | -- |
+| speed | int | The max speed of the movement in °/s. |
+| travel | float | The absolute % to travel to. |
+| **-Optional-** |
+| wait | bool | If `True` the code waits for the movement to finish, default is `True`. |
+
+### rotate()
+
+Rotates the actuator at a set speed for an angle.
+
+```python
+    def rotate(
+        speed: int, 
+        angle: float,
+        wait: bool = True
+    )
+```
+
+| Name | Type | Desc |
+| -- | -- | -- |
+| speed | int | The max speed of the movement in °/s. |
+| angle | float | Angle by which to rotate. Can be negative. |
+| **-Optional-** |
+| wait | bool | If `True` the code waits for the movement to finish, default is `True`. |
+
+### set_actuator()
+
+Sets the actuator parameters. If set to `None` it will remain unchanged.
+
+```python
+    def set_actuator(
+        ratio: float = None,
+        range: float = None,
+        current_angle: float = None
+    )
+```
+
+| Name | Type | Desc |
+| -- | -- | -- |
+| **-Optional-** |
+| ratio | float | The ratio between the motor and the moving part, default is 1, negative is backward. |
+| range | float | The range in °, in which the moving part will operate in. |
+| current_angle | float | The current angle of the moving part, at the time of initilazation, relative to the 0% value, default is 0°. |
