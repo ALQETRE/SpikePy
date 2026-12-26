@@ -38,7 +38,7 @@ class PidType:
     """Follow PID - used for keeping the robot following the target function, when using ```follow(...)```."""
 
     ALIGN = 3
-    """Align PID - used for make the robot facing in the correct direction, when using ```align(...)```"""
+    """Align PID - used for make the robot facing in the correct direction, when using ```align(...)```."""
 
 
 

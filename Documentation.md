@@ -386,6 +386,14 @@ Level in mV at which to toggle high level battery warning. By default it is set 
 
 ---
 
+## Constants:
+
+### WHEEL_ROTATION: float
+
+The distance between a wheel and the center of the robot in mm, use this as the radius in a turn for rotation around one wheel.
+
+---
+
 ## class Wheel:
 
 The Wheel class is used to store all the information about a wheel and to execute moves.
@@ -424,6 +432,8 @@ class Pid(
 ```PidType.TURN``` - used for keeping the robot facing along the arc, when using ```turn(...)```.
 
 ```PidType.FOLLOW``` - used for keeping the robot following the target function, when using ```follow(...)```.
+
+```PidType.ALIGN``` - used for make the robot facing in the correct direction, when using ```align(...)```.
 
 ---
 
