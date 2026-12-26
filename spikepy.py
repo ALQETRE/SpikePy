@@ -4,7 +4,7 @@ from pybricks.pupdevices import Motor, ColorSensor, UltrasonicSensor
 from pybricks.parameters import Axis, Color, Port
 from pybricks.tools import wait, StopWatch
 
-from umath import pi, cos, degrees, radians
+from umath import pi, cos, degrees, radians, sqrt
 
 
 class BatteryException(Exception):
@@ -20,11 +20,11 @@ class Direction:
     RIGHT = 1
     LEFT = -1
 
-    CLOCKWISE = 0
-    """A positive speed value should make the motor move clockwise."""
+    CLOCKWISE = 1
+    """Rotate clockwise."""
 
-    COUNTERCLOCKWISE = 1
-    """A positive speed value should make the motor move counterclockwise."""
+    COUNTERCLOCKWISE = -1
+    """Rotate counterclockwise."""
 
 
 class PidType:
@@ -38,7 +38,7 @@ class PidType:
     """Follow PID - used for keeping the robot following the target function, when using ```follow(...)```."""
 
     ALIGN = 3
-    """Align PID - used for make the robot facing in the correct direction, when using ```align(...)```"""
+    """Align PID - used for make the robot facing in the correct direction, when using ```align(...)```."""
 
 
 
@@ -169,7 +169,7 @@ class Wheel:
         self._max_speed_alert = False
 
 class Setting:
-    def __init__(self, move_acc: float = None, turn_acc: float = None, move_pid: Pid = None, turn_pid: Pid = None, follow_pid: Pid = None, align_pid: Pid = None, move_bias: float = None, turn_bias: float = None, min_speed: float = None):
+    def __init__(self, move_acc: float = None, turn_acc: float = None, follow_acc: float = None, move_pid: Pid = None, turn_pid: Pid = None, follow_pid: Pid = None, align_pid: Pid = None, move_bias: float = None, turn_bias: float = None, min_speed: float = None):
         """
         This Settings class can store all configurable values for the robot,
         it is used to calibrate only a part of the code, by applying it with ```Robot.set_setting(...)```.
@@ -202,6 +202,7 @@ class Setting:
 
         self.move_acc = move_acc
         self.turn_acc = turn_acc
+        self.follow_acc = follow_acc
 
         self.move_pid = move_pid
         self.turn_pid = turn_pid
@@ -272,19 +273,14 @@ class Robot:
 
         self.move_acc = 600
         self.turn_acc = 300
+        self.follow_acc = 500
 
         self._last_stop_end = True
-
-        # self.angular_slip_threshold = 5
-        # self.linear_slip_threshold = 100
-        # self.slip_acc = 0.2
-
-        # self._slip = 1
 
         self.move_pid = Pid(3, 1, 3)
         self.turn_pid = Pid(0.5, 0, 0.5)
         self.follow_pid = Pid(0, 0, 0)
-        self.align_pid = Pid(5, 3, 8)
+        self.align_pid = Pid(5, 5, 1)
 
     def _battery_check(self):
         battery_voltage = self.hub.battery.voltage()
@@ -322,9 +318,13 @@ class Robot:
         self._right_speed = 0
         wait(200)
 
-    def _angle(self):
+    def _angle(self, absolute= False):
         angle = self.hub.imu.heading()
         angle -= self._default_gyro
+
+        if not absolute:
+            angle = ((angle + 180) % 360) - 180
+
         wait(3)
         return angle
     
@@ -429,6 +429,8 @@ class Robot:
             self.move_acc = setting.move_acc
         if not setting.turn_acc is None:
             self.turn_acc = setting.turn_acc
+        if not setting.follow_acc is None:
+            self.follow_acc = setting.follow_acc
 
         if not setting.move_pid is None:
             self.move_pid = setting.move_pid
@@ -500,34 +502,9 @@ class Robot:
         clamped_angle = radians(min(abs(error) * 2, 90))
         scale = cos(clamped_angle)
         return scale
-    
-    def _slip_correction(self, left: int, right: int, acc: int, dt: float) -> tuple:
-        angular_vel_calc = degrees((left - right) / self._axle_len)
-        angular_vel_measured = self._angular_vel()
-        angular_vel_diff = abs(angular_vel_calc - angular_vel_measured)
 
-        acc_measured = self._linear_acc()
-        linear_acc_diff = abs(acc - acc_measured)
-
-        if angular_vel_diff > self.angular_slip_threshold:
-            self._slip -= self.slip_acc * dt
-            if self._slip < 0:
-                self._slip = 0
-            print("SLIP A")
-        elif linear_acc_diff > self.linear_slip_threshold:
-            self._slip -= self.slip_acc * dt
-            if self._slip < 0:
-                self._slip = 0
-            print("SLIP L")
-        else:
-            self._slip += self.slip_acc * dt
-            if self._slip > 1:
-                self._slip = 1
-        
-        return left * self._slip, right * self._slip
-
-    def _reset_slip(self):
-        self._slip = 1
+    def get_dist_to_target_from_angle(self, angle_to_target):
+        return (angle_to_target / 180) * pi * self._big_rad
 
 
 
@@ -571,16 +548,18 @@ class Robot:
             self.right_wheel.verbose = verbose
 
         true_dist = abs(dist) - self.move_bias
+        self.dist_traveled = 0
+        dist_to_target = true_dist
+
+
+        self._speed = speed * (1 if dist > 0 else -1)
+        self._stop_end = stop_end
+
 
         self.move_pid._reset(-self._angle())
-
-        speed *= 1 if dist > 0 else -1
-
-        dist_traveled = 0
-        self._reset_slip()
         self._reset_dist(not self._last_stop_end)
 
-        if not stop_end:
+        if not self._last_stop_end:
             avg = (self._left_speed + self._right_speed) / 2
             self._left_speed = avg
             self._right_speed = avg
@@ -588,50 +567,18 @@ class Robot:
         i = 1
         stopwatch = StopWatch()
 
-        while abs(dist_traveled) < true_dist:
-
+        while dist_to_target > 0:
             dt = stopwatch.time() / 1000 / i
             i += 1
 
-            current_acc = self._acceleration(speed, speed, self.move_acc, dt)
+            self.move_loop(dist_to_target, dt, self.move_pid, self.move_acc)
 
-            angle = self._angle()
-            correction = self.move_pid._calc(-angle, dt) * self._axle_len / 2
+            dist_to_target = true_dist - abs(self.dist_traveled)
 
-            # print(f"Angle: {angle}")
-            # print(f"Correction: {correction}")
-            # print(f"Speed scale: {self._speed_scale(-angle)}")
-            # print(f"Left Speed (no correction): {self._left_speed}")
-            # print(f"Right Speed (no correction): {self._right_speed}")
-
-            speed_scale = self._speed_scale(-angle)
-
-            left_speed = (self._left_speed * speed_scale) + correction
-            right_speed = (self._right_speed * speed_scale) - correction
-
-            # print(f"Left Speed: {left_speed}")
-            # print(f"Right Speed: {right_speed}")
-
-            # left_speed, right_speed = self._slip_correction(left_speed, right_speed, current_acc, dt)
-
-            wait(3)
-
-            self.left_wheel._run(left_speed)
-            self.right_wheel._run(right_speed)
-
-            dist_traveled = self._get_dist(angle)
-
-            # print(f"Distance: {dist_traveled}")
-
-            t_to_stop = self._calc_t_from_acc(self.min_speed - self._left_speed, self.min_speed - self._right_speed, self.move_acc)
-            dist_to_stop = (abs(self._acc_combine(self._left_speed, self._right_speed)) * t_to_stop) / 2
-
-            if dist_to_stop > abs(dist - dist_traveled):
-                speed = self.min_speed
-
-        if stop_end:
+        if self._stop_end:
             self.stop()
-        self._last_stop_end = stop_end
+
+        self._last_stop_end = self._stop_end
         
         self.move_pid = old_pid
         self.move_acc = old_acc
@@ -640,6 +587,47 @@ class Robot:
         self.verbose = old_verbose
         self.left_wheel.verbose = old_verbose
         self.right_wheel.verbose = old_verbose
+
+    def move_loop(self, dist_to_target, dt, pid, acc):
+        self._acceleration(self._speed, self._speed, acc, dt)
+
+        angle = self._angle()
+        correction = pid._calc(-angle, dt) * self._axle_len / 2
+
+        # print(f"Angle: {angle}")
+        # print(f"Correction: {correction}")
+        # print(f"Speed scale: {self._speed_scale(-angle)}")
+        # print(f"Left Speed (no correction): {self._left_speed}")
+        # print(f"Right Speed (no correction): {self._right_speed}")
+
+        speed_scale = self._speed_scale(-angle)
+
+        left_speed = (self._left_speed * speed_scale) + correction
+        right_speed = (self._right_speed * speed_scale) - correction
+
+        # print(f"Left Speed: {left_speed}")
+        # print(f"Right Speed: {right_speed}")
+
+        wait(3)
+
+        self.left_wheel._run(left_speed)
+        self.right_wheel._run(right_speed)
+
+        self.dist_traveled = self._get_dist(angle)
+
+        # print(f"Distance: {dist_traveled}")
+
+        if self._stop_end:
+            t_to_stop = self._calc_t_from_acc(self._speed, self._speed, acc)
+            dist_to_stop = abs(self._speed * t_to_stop) / 2
+
+            self._speed = sqrt(2 * acc * min(dist_to_target, dist_to_stop)) * (1 if self._speed > 0 else -1)
+
+            
+
+
+
+
 
     def turn(self, speed: int, angle: int, radius: int = 0, direction: Direction = Direction.FORWARD, stop_end: bool = True, one_time_pid: Pid = None, one_time_acc:int = None, one_time_min_speed: int = None, verbose: bool = None):
         """
@@ -685,90 +673,49 @@ class Robot:
             self.right_wheel.verbose = verbose
 
         true_angle = abs(angle) - self.turn_bias
+        self.angle_traveled = 0
 
-        left_speed = 0
-        right_speed = 0
+        self._stop_end = stop_end
+        self._direction = direction
+        self._turn_angle = angle
 
         small_rad = radius - (self._axle_len / 2)
-        big_rad = radius + (self._axle_len / 2)
+        self._big_rad = radius + (self._axle_len / 2)
+        self._turn_ratio = small_rad / self._big_rad
 
         if radius < 0:
             raise ValueError("Radius is negative, for going backwards use direction.")
 
         if angle * direction > 0:
-            org_left_speed = speed * direction
-            org_right_speed = speed * (small_rad / big_rad) * direction
+            self._org_left_speed = speed * direction
+            self._org_right_speed = speed * self._turn_ratio * direction
         else:
-            org_left_speed = speed * (small_rad / big_rad) * direction
-            org_right_speed = speed * direction
+            self._org_left_speed = speed * self._turn_ratio * direction
+            self._org_right_speed = speed * direction
 
-        big_total_dist = abs(big_rad * pi/180 * angle)
-            
-        self.turn_pid._reset(-self._angle())
+        dist_to_target = self.get_dist_to_target_from_angle(true_angle)
 
-        angle_traveled = 0
-        self._reset_slip()
+        
+        self.turn_pid._reset(-self._angle(absolute= True))
         self._reset_dist(not self._last_stop_end)
 
         i = 1
         stopwatch = StopWatch()
 
-        while abs(angle_traveled) < true_angle:
-
+        while dist_to_target > 0:
             dt = stopwatch.time() / 1000 / i
             i += 1
 
-            current_acc = self._acceleration(org_left_speed, org_right_speed, self.turn_acc, dt)
+            self.turn_loop(dist_to_target, dt, self.turn_pid, self.turn_acc)
 
-            angle_traveled = self._angle()
-
-            angle_calculated = None
-            if angle * direction > 0:
-                angle_calculated = abs(self.left_wheel._get_dist()/big_total_dist) * angle
-            else:
-                angle_calculated = abs(self.right_wheel._get_dist()/big_total_dist) * angle
-
-            wait(10)
-
-            error = angle_calculated - angle_traveled
-            correction = self.turn_pid._calc(error, dt) * self._axle_len / 2
-
-            left_speed = self._left_speed + correction
-            right_speed = self._right_speed - correction
-
-            # left_speed, right_speed = self._slip_correction(left_speed, right_speed, current_acc, dt)
-
-            self.left_wheel._run(left_speed)
-            self.right_wheel._run(right_speed)
-
-            angle_traveled = self._angle()
-
-            t_to_stop = self._calc_t_from_acc(self.min_speed - self._left_speed, self.min_speed - self._right_speed, self.turn_acc)
-            dist_to_stop = (abs(self._acc_combine(self._left_speed, self._right_speed)) * t_to_stop) / 2
-
-            if angle * direction > 0:
-                if dist_to_stop > big_total_dist - abs(self.left_wheel._get_dist()):
-                    if angle * direction > 0:
-                        org_left_speed = self.min_speed * direction
-                        org_right_speed = self.min_speed * (small_rad / big_rad) * direction
-                    else:
-                        org_left_speed = self.min_speed * (small_rad / big_rad) * direction
-                        org_right_speed = self.min_speed * direction
-            else:
-                if dist_to_stop > big_total_dist - abs(self.right_wheel._get_dist()):
-                    if angle * direction > 0:
-                        org_left_speed = self.min_speed * direction
-                        org_right_speed = self.min_speed * (small_rad / big_rad) * direction
-                    else:
-                        org_left_speed = self.min_speed * (small_rad / big_rad) * direction
-                        org_right_speed = self.min_speed * direction
+            dist_to_target = self.get_dist_to_target_from_angle(true_angle - abs(self.angle_traveled))
 
 
-        if stop_end:
+        if self._stop_end:
             self.stop()
         else:
-            self._left_speed = speed * (radius / big_rad)
-            self._right_speed = speed * (radius / big_rad)
+            self._left_speed = speed * (radius / self._big_rad)
+            self._right_speed = speed * (radius / self._big_rad)
 
         self._last_stop_end = stop_end
         
@@ -782,13 +729,52 @@ class Robot:
 
         self._default_gyro += angle
 
-    def align(self, speed_mul: float = 2, deviation: float = 1, one_time_pid: Pid = None, verbose: bool = None):
+    def turn_loop(self, dist_to_target, dt, pid, acc):
+        self._acceleration(self._org_left_speed, self._org_right_speed, acc, dt)
+
+        self.angle_traveled = self._angle(absolute= True)
+
+        angle_calculated = None
+        if self._turn_angle * self._direction > 0:
+            angle_calculated = abs((self.left_wheel._get_dist() * 180)/(pi * self._big_rad)) * (1 if self._turn_angle > 0 else -1)
+        else:
+            angle_calculated = abs((self.right_wheel._get_dist() * 180)/(pi * self._big_rad)) * (1 if self._turn_angle > 0 else -1)
+
+        wait(10)
+
+        error = angle_calculated - self.angle_traveled
+        correction = pid._calc(error, dt) * self._axle_len / 2
+
+        left_speed = self._left_speed + correction
+        right_speed = self._right_speed - correction
+
+
+        self.left_wheel._run(left_speed)
+        self.right_wheel._run(right_speed)
+
+        self.angle_traveled = self._angle(absolute= True)
+
+        if self._stop_end:
+            t_to_stop = self._calc_t_from_acc(self._org_left_speed, self._org_right_speed, acc)
+            dist_to_stop = (abs(self._acc_combine(self._org_left_speed, self._org_right_speed)) * t_to_stop) / 2
+
+            speed = sqrt(2 * acc * min(dist_to_target, dist_to_stop))
+            
+            if self._turn_angle * self._direction > 0:
+                self._org_left_speed = speed * self._direction
+                self._org_right_speed = speed * self._turn_ratio * self._direction
+            else:
+                self._org_left_speed = speed * self._turn_ratio * self._direction
+                self._org_right_speed = speed * self._direction
+
+
+
+
+    def align(self, deviation: float = 1, one_time_pid: Pid = None, verbose: bool = None):
         """
         Aligns the robot to the intendet heading +- deviation.
 
         Arguments:
-            speed_mul (float, optional):
-                Multiplies the pid output used for speed, default is 2.
             deviation (float, optional):
                 Sets the max deviation to reach before ending, default is +- 1°.
             one_time_pid (Pid, optional):
@@ -812,7 +798,7 @@ class Robot:
 
         angle = self._angle()
 
-        self._reset_slip()
+
         self._reset_dist()
 
         i = 1
@@ -830,11 +816,12 @@ class Robot:
             # print(f"Correction: {correction}")
             # print(f"Speed scale: {self._speed_scale(-angle)}")
 
-            left_speed = correction * speed_mul
-            right_speed = -correction * speed_mul
+            left_speed = correction
+            right_speed = -correction
 
             self.left_wheel._run(left_speed)
             self.right_wheel._run(right_speed)
+
 
         self.stop()
 
@@ -844,20 +831,251 @@ class Robot:
         self.left_wheel.verbose = old_verbose
         self.right_wheel.verbose = old_verbose
 
+    def follow(self, speed: int, dist: int, follow_func: function, follow_func_args: list = [],  stop_end: bool = True, one_time_pid: Pid = None, one_time_acc: float = None, one_time_min_speed: int = None, verbose: bool = None):
+        """
+        Moves the robot based of the output of follow_func for a set distance in mm with a max speed and acceleration.
+
+        Arguments:
+            speed (int):
+                The max speed of the movement in mm/s.
+            dist (int):
+                The distance to travel in mm, negative means backward.
+            follow_func (function):
+                A function that is ran each frame and used as error for pid, the robot will try to make it 0.
+            follow_func_args: (list, optional).
+                List of positional arguments passed into follow_func.
+            stop_end (bool, optional):
+                If ```True``` the robot will slow down and stop at the end.
+            one_time_pid (Pid, optional):
+                It will use the given ```Pid()``` as the curent follow_pid and then revert back.
+            one_time_acc (float, optional):
+                It will use the given acceleration as the curent follow_acc and then revert back.
+            one_time_min_speed (int, optional):
+                It will use the given speed as the curent min_speed and then revert back.
+            verbose (bool, optional):
+                Used to owerwrite verbose mode to ```False``` for a single move.
+        """
+        
+        old_pid = self.follow_pid
+        if not one_time_pid is None:
+            self.follow_pid = one_time_pid
+
+        old_acc = self.follow_acc
+        if not one_time_acc is None:
+            self.follow_acc = one_time_acc
+
+        old_min_speed = self.min_speed
+        if not one_time_min_speed is None:
+            self.min_speed = one_time_min_speed
+
+        old_verbose = self.verbose
+        if not verbose is None and not verbose:
+            self.verbose = verbose
+            self.left_wheel.verbose = verbose
+            self.right_wheel.verbose = verbose
+
+        true_dist = abs(dist) - self.move_bias
+        dist_to_target = true_dist
+        self.dist_traveled = 0
+
+        self._speed = speed * (1 if dist > 0 else -1)
+        self._stop_end = stop_end
+
+        self._follow_func = follow_func
+        self._follow_func_args = follow_func_args
+
+
+        self.follow_pid._reset(follow_func(*follow_func_args))
+        self._reset_dist(not self._last_stop_end)
+
+        if not self._last_stop_end:
+            avg = (self._left_speed + self._right_speed) / 2
+            self._left_speed = avg
+            self._right_speed = avg
+
+        i = 1
+        stopwatch = StopWatch()
+
+        while dist_to_target > 0:
+            dt = stopwatch.time() / 1000 / i
+            i += 1
+
+            self.follow_loop(dist_to_target, dt, self.follow_pid, self.follow_acc)
+
+            dist_to_target = true_dist - abs(self.dist_traveled)
+            
+
+        if stop_end:
+            self.stop()
+        self._last_stop_end = stop_end
+        
+        self.follow_pid = old_pid
+        self.follow_acc = old_acc
+        self.min_speed = old_min_speed
+
+        self.verbose = old_verbose
+        self.left_wheel.verbose = old_verbose
+        self.right_wheel.verbose = old_verbose
+
+    def follow_loop(self, dist_to_target, dt, pid, acc):
+        self._acceleration(self._speed, self._speed, self.move_acc, dt)
+        
+        correction = self.move_pid._calc(self._follow_func(*self._follow_func_args), dt) * self._axle_len / 2
+
+        # print(f"Angle: {angle}")
+        # print(f"Correction: {correction}")
+        # print(f"Speed scale: {self._speed_scale(-angle)}")
+        # print(f"Left Speed (no correction): {self._left_speed}")
+        # print(f"Right Speed (no correction): {self._right_speed}")
+
+        speed_scale = self._speed_scale(self._follow_func(*self._follow_func_args))
+
+        left_speed = (self._left_speed * speed_scale) + correction
+        right_speed = (self._right_speed * speed_scale) - correction
+
+        # print(f"Left Speed: {left_speed}")
+        # print(f"Right Speed: {right_speed}")
+
+        # left_speed, right_speed = self._slip_correction(left_speed, right_speed, current_acc, dt)
+
+        wait(3)
+
+        self.left_wheel._run(left_speed)
+        self.right_wheel._run(right_speed)
+
+        self.dist_traveled = self._get_dist()
+
+        # print(f"Distance: {dist_traveled}")
+
+        if self._stop_end:
+            t_to_stop = self._calc_t_from_acc(self.min_speed - self._left_speed, self.min_speed - self._right_speed, self.move_acc)
+            dist_to_stop = (abs(self._acc_combine(self._left_speed, self._right_speed)) * t_to_stop) / 2
+
+            self._speed = sqrt(2 * acc * min(dist_to_target, dist_to_stop)) * (1 if self._speed > 0 else -1)
+
+
+
+    def until(self, speed: int, loop: function, stop_func: function, pid: Pid, acc: float, stop_func_args: list = [], radius: int = 0, direction: Direction = Direction.CLOCKWISE, follow_func: function = None, follow_func_args: list = [], stop_end: bool = True, one_time_min_speed: int = None, verbose: bool = None):
+        """
+        Repeats the loop function until the return value of stop_func <= 0.
+
+        Arguments:
+            speed (int):
+                The max speed of the movement in mm/s.
+            loop (function):
+                Function to repeat, takes always these arguments dist_to_target, dt, pid, acc.
+            stop_function (function):
+                Function that is ran every cycle and return a dist_to_target. 
+            pid (Pid):
+                Pid to pass into the loop function.
+            acc (float):
+                Acc to pass into the loop function.
+            stop_func_args (list, optional):
+                List of argumkents to pass into the loop function.
+            radius (int, optional):
+                The radius of the arc to travel on in mm.
+            direction (Direction, optional):
+                The direction to travel in a turn (FORWARD/BACKWARD)
+            follow_func (function, optional):
+                A function that is ran each frame and used as error for pid, the robot will try to make it 0.
+            follow_func_args: (list, optional).
+                List of positional arguments passed into follow_func.
+            stop_end (bool, optional):
+                If ```True``` the robot will slow down and stop at the end.
+            one_time_min_speed (int, optional):
+                It will use the given speed as the curent min_speed and then revert back.
+            verbose (bool, optional):
+                Used to owerwrite verbose mode to ```False``` for a single move.
+        """
+        
+
+        old_min_speed = self.min_speed
+        if not one_time_min_speed is None:
+            self.min_speed = one_time_min_speed
+
+        old_verbose = self.verbose
+        if not verbose is None and not verbose:
+            self.verbose = verbose
+            self.left_wheel.verbose = verbose
+            self.right_wheel.verbose = verbose
+
+
+        # General settings:
+        self._speed = speed
+        self._stop_end = stop_end
+        self.dist_traveled = 0
+        self.angle_traveled = 0
+
+
+        # Turn settings:
+        self._direction = direction
+        self._turn_angle = 1
+
+        small_rad = radius - (self._axle_len / 2)
+        self._big_rad = radius + (self._axle_len / 2)
+        self._turn_ratio = small_rad / self._big_rad
+
+        if radius < 0:
+            raise ValueError("Radius is negative, for going backwards use direction.")
+
+        if direction > 0:
+            self._org_left_speed = speed * direction
+            self._org_right_speed = speed * self._turn_ratio * direction
+        else:
+            self._org_left_speed = speed * self._turn_ratio * direction
+            self._org_right_speed = speed * direction
+
+        # Follow settings:
+        self._follow_func = follow_func
+        self._follow_func_args = follow_func_args
+        
+
+        dist_to_target = stop_func(self, *stop_func_args)
+
+
+        pid._reset(-self._angle())
+        self._reset_dist(not self._last_stop_end)
+
+        if not self._last_stop_end:
+            avg = (self._left_speed + self._right_speed) / 2
+            self._left_speed = avg
+            self._right_speed = avg
+
+        i = 1
+        stopwatch = StopWatch()
+
+        while dist_to_target > 0:
+            dt = stopwatch.time() / 1000 / i
+            i += 1
+
+            loop(dist_to_target, dt, pid, acc)
+
+            dist_to_target = dist_to_target = stop_func(self, *stop_func_args)
+
+        if self._stop_end:
+            self.stop()
+
+        self._last_stop_end = self._stop_end
+        
+        self.min_speed = old_min_speed
+
+        self.verbose = old_verbose
+        self.left_wheel.verbose = old_verbose
+        self.right_wheel.verbose = old_verbose
 
 
 
 class Actuator:
     def __init__(self, port: Port, ratio: float = 1, range: float = 0, current_angle: float = 0):
         """
-        Actuators are used for controling other than movement motors.
+        Actuators are used for controling other motors than wheels.
         They allow you to move in a given range or indefinetly at a set speed.
 
         Arguments:
             port (Port):
                 Port the motor is connected into.
             ratio (float, optional):
-                The ratio between the motor and the moving part, default is 1.
+                The ratio between the motor and the moving part, default is 1, negative is backward.
             range (float, optional):
                 The range in °, in which the moving part will operate in.
             current_angle (float, optional).
@@ -916,6 +1134,8 @@ class Actuator:
                 The max speed of the movement in °/s.
             angle (float):
                 Angle by which to rotate. Can be negative.
+            wait (bool, optional):
+                If `True` the code waits for the movement to finish, default is `True`.
         """
 
 

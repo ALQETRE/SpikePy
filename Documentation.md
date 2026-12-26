@@ -66,7 +66,6 @@ Moves the robot in a straight line for a set distance in mm with a max speed and
 | -- | -- | -- |
 | speed | int | The max speed of the movement in mm/s. |
 | dist | int | The distance to travel in mm, negative means backward. |
-| acc | int | The acceleration and deceleration in  mm/s². |
 | **-Optional-** |
 | stop_end | bool | If ```True``` the robot will slow down and stop at the end. |
 | one_time_pid | Pid | It will use the given ```Pid()``` as the curent move_pid and then revert back. |
@@ -115,7 +114,6 @@ Aligns the robot to the intendet heading +- deviation.
 
 ```python
     def align(
-        speed_mul: float = 2,
         deviation: float = 1,
         one_time_pid: Pid = None,
         verbose: bool = None
@@ -124,9 +122,82 @@ Aligns the robot to the intendet heading +- deviation.
 | Name | Type | Desc |
 | -- | -- | -- |
 | **-Optional-** |
-| speed_mul | float | Multiplies the pid output used for speed, default is 2. |
 | deviation | float | Sets the max deviation to reach before ending, default is +- 1°. |
 | one_time_pid | Pid | It will use the given ```Pid()``` as the curent align_pid and then revert back. |
+| verbose | bool | Used to owerwrite verbose mode to ```False``` for a single move. |
+
+---
+
+### follow()
+
+Moves the robot in a straight line for a set distance in mm with a max speed and acceleration.
+
+```python
+    def follow(
+        speed: int,
+        dist: int,
+        follow_func: function,
+        follow_func_args: list = [],
+        stop_end: bool = True,
+        one_time_pid: Pid = None,
+        one_time_acc: float = None,
+        one_time_min_speed: int = None,
+        verbose: bool = None
+    )
+```
+
+| Name | Type | Desc |
+| -- | -- | -- |
+| speed | int | The max speed of the movement in mm/s. |
+| dist | int | The distance to travel in mm, negative means backward. |
+| follow_func | function | A function that is ran each frame and used as error for pid, the robot will try to make it 0. |
+| **-Optional-** |
+| follow_func_args | list | List of positional arguments passed into follow_func. |
+| stop_end | bool | If ```True``` the robot will slow down and stop at the end. |
+| one_time_pid | Pid | It will use the given ```Pid()``` as the curent move_pid and then revert back. |
+| one_time_acc | float | It will use the given acceleration as the curent move_acc and then revert back. |
+| one_time_min_speed | int | It will use the given speed as the curent min_speed and then revert back. |
+| verbose | bool | Used to owerwrite verbose mode to ```False``` for a single move. |
+
+---
+
+### until()
+
+Repeats the loop function until the return value of stop_func <= 0.
+
+```python
+    def until(
+        speed: int,
+        loop: function,
+        stop_func: function,
+        pid: Pid,
+        acc: float,
+        stop_func_args: list = [],
+        radius: int = 0,
+        direction: Direction = Direction.CLOCKWISE,
+        follow_func: function = None,
+        follow_func_args: list = [],
+        stop_end: bool = True,
+        one_time_min_speed: int = None,
+        verbose: bool = None
+    )
+```
+
+| Name | Type | Desc |
+| -- | -- | -- |
+| speed | int | The max speed of the movement in mm/s. |
+| loop | function | Function to repeat, takes always these arguments dist_to_target, dt, pid, acc. |
+| stop_function | function | Function that is ran every cycle and return a dist_to_target. |
+| pid | Pid | Pid to pass into the loop function. |
+| acc | float | Acc to pass into the loop function. |
+| **-Optional-** |
+| stop_func_args | list | List of argumkents to pass into the loop function. |
+| radius | int | The radius of the arc to travel on in mm. |
+| direction | Direction | The direction to travel in a turn (FORWARD/BACKWARD) |
+| follow_func | function | A function that is ran each frame and used as error for pid, the robot will try to make it 0. |
+| follow_func_args | list | List of positional arguments passed into follow_func. |
+| stop_end | bool | If ```True``` the robot will slow down and stop at the end. |
+| one_time_min_speed | int | It will use the given speed as the curent min_speed and then revert back. |
 | verbose | bool | Used to owerwrite verbose mode to ```False``` for a single move. |
 
 ---
@@ -273,6 +344,12 @@ Acceleration used for ```turn()```
 
 ---
 
+### follow_acc: int
+
+Acceleration used for ```follow()```
+
+---
+
 ### move_pid: Pid
 
 The pid object used for ```move()```, Default is ```Pid(3, 1, 3)```.
@@ -293,7 +370,7 @@ The pid object used for ```follow()```, Default is ```Pid(0, 0, 0)```.
 
 ### align_pid: Pid
 
-The pid object used for ```align()```, Default is ```Pid(5, 3, 8)```.
+The pid object used for ```align()```, Default is ```Pid(5, 5, 1)```.
 
 ---
 
@@ -306,6 +383,14 @@ Level in mV at which to toggle low level battery warning.
 ### battery_high: int
 
 Level in mV at which to toggle high level battery warning. By default it is set 8500mV and the max of the battery is 8400mV.
+
+---
+
+## Constants:
+
+### WHEEL_ROTATION: float
+
+The distance between a wheel and the center of the robot in mm, use this as the radius in a turn for rotation around one wheel.
 
 ---
 
@@ -332,10 +417,11 @@ class Wheel(
 Pid objects are passed to the robot to be used to accurately calculate the correction from gyro deviation.
 
 ```python
-class Pid(
-    kp: float,
-    ki: float,
-    kd: float)
+    class Pid(
+        kp: float,
+        ki: float,
+        kd: float
+    )
 ```
 
 ---
@@ -347,6 +433,8 @@ class Pid(
 ```PidType.TURN``` - used for keeping the robot facing along the arc, when using ```turn(...)```.
 
 ```PidType.FOLLOW``` - used for keeping the robot following the target function, when using ```follow(...)```.
+
+```PidType.ALIGN``` - used for make the robot facing in the correct direction, when using ```align(...)```.
 
 ---
 
@@ -371,9 +459,10 @@ class Pid(
 This Settings class can store all configurable values for the robot, it is used to calibrate only a part of the code, by applying it with ```Robot.set_setting(...)```.
 
 ```python
-    def Setting(
+    class Setting(
         move_acc: float = None,
         turn_acc: float = None,
+        follow_acc: float = None,
         move_pid: Pid = None,
         turn_pid: Pid = None,
         follow_pid: Pid = None,
@@ -396,3 +485,89 @@ This Settings class can store all configurable values for the robot, it is used 
 | move_bias | float | Bias used to stop ```move(...)``` set millimeters before the end to balance absolute overshoting. |
 | turn_bias | float | Bias used to stop ```turn(...)``` set degrees before the end to balance absolute overshoting. |
 | min_speed | float | The minimal speed the robot will slow down to. |
+
+---
+
+## class Actuator:
+
+    Actuators are used for controling other motors than wheels.
+    They allow you to move in a given range or indefinetly at a set speed.
+
+    ```python
+        class Actuator(
+            port: Port,
+            ratio: float = 1,
+            range: float = 0,
+            current_angle: float = 0
+        )
+    ```
+
+| Name | Type | Desc |
+| -- | -- | -- |
+| port | Port | Port the motor is connected into. |
+| **-Optional-** |
+| ratio | float | The ratio between the motor and the moving part, default is 1, negative is backward. |
+| range | float | The range in °, in which the moving part will operate in. |
+| current_angle | float | The current angle of the moving part, at the time of initilazation, relative to the 0% value, default is 0°. |
+
+---
+
+## Methods:
+
+### actuate()
+
+Moves the connected moving part in a range to an %.
+100% means it will be at the end of the range and 0% means it will be at 0°.
+
+```python
+    def actuate(
+        speed: int,
+        travel: float,
+        wait: bool = True
+    )
+```
+
+| Name | Type | Desc |
+| -- | -- | -- |
+| speed | int | The max speed of the movement in °/s. |
+| travel | float | The absolute % to travel to. |
+| **-Optional-** |
+| wait | bool | If `True` the code waits for the movement to finish, default is `True`. |
+
+### rotate()
+
+Rotates the actuator at a set speed for an angle.
+
+```python
+    def rotate(
+        speed: int, 
+        angle: float,
+        wait: bool = True
+    )
+```
+
+| Name | Type | Desc |
+| -- | -- | -- |
+| speed | int | The max speed of the movement in °/s. |
+| angle | float | Angle by which to rotate. Can be negative. |
+| **-Optional-** |
+| wait | bool | If `True` the code waits for the movement to finish, default is `True`. |
+
+### set_actuator()
+
+Sets the actuator parameters. If set to `None` it will remain unchanged.
+
+```python
+    def set_actuator(
+        ratio: float = None,
+        range: float = None,
+        current_angle: float = None
+    )
+```
+
+| Name | Type | Desc |
+| -- | -- | -- |
+| **-Optional-** |
+| ratio | float | The ratio between the motor and the moving part, default is 1, negative is backward. |
+| range | float | The range in °, in which the moving part will operate in. |
+| current_angle | float | The current angle of the moving part, at the time of initilazation, relative to the 0% value, default is 0°. |

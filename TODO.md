@@ -1,21 +1,18 @@
 # Code:
 
 ### Priority:
-- Make Actuator Docs
 - autotune pid script
 - test by adding inertia to pid
-- add ont_time_bias
+- add one_time_bias
 
 
 ### Later priority:
-- until implementation
 
 ### Nice to have:
-- follow_line()
 - friction support
 
 
-<br><br>
+---
 
 # Testing:
 - Try to use avg time between two speeds instead of the max
