@@ -11,7 +11,40 @@ This **Documentation** serves as a step by step guide on how to use SpikePy whil
 ---
 
 ## How to install:
-place holder
+1. On github navigate to releases
+![github pointing to releases](dosc_imgs/step_1.png)
+
+2. Find the newest release (Bigger number newer version) and download the correct file (marked in red can be named slightly differently depending on the version)
+![github releases pointing to a specific download](dosc_imgs/step_2.png)
+
+3. Extract the downloaded zip file
+![highlighting how to extract a zip file](dosc_imgs/step_3.png)
+
+4. You should get a file containing few files (depending on the release version) there should always be a **spikepy.py**
+![highlighting spikepy.py file](dosc_imgs/step_4.png)
+
+5. Place the **spikepy.py** into your vscode project
+![highlighting spikepy.py file](dosc_imgs/step_5.png)
+
+6. Install the VS Code extension **Pybricks Runner** by going into Extensions and searching for it
+![showing how to install pybricks runner extension](dosc_imgs/step_6.png)
+
+7. Create a new file in which you will write code (for example main.py)
+![creating a new file called main.py](dosc_imgs/step_7.png)
+
+8. Click the top bar and press "Show and run commands"
+![Click the top bar and press "Show and run commands"](dosc_imgs/step_8.png)
+
+9. Find and click "Select LEGO Robot"
+![Find and click "Select LEGO Robot" in the menu](dosc_imgs/step_9.png)
+
+10. Click "Custom"
+![highlighted "Custom" button](dosc_imgs/step_10.png)
+
+11. You can run the currently oppened file by bressing "Run on ..."
+![highlighted "Run on ..." button in the bottom menu](dosc_imgs/step_11.png)
+
+
 
 ## Code:
 
